@@ -1,0 +1,24 @@
+AGENTS.md
+  s_73143755884c66::t_48d67fe8af328d 156-165
+CHANGELOG.md
+  s_73143755884c66::t_969da09b24fc0d 55-57
+.github/workflows/release.yml
+  s_73143755884c66::t_eaaff053f2b788 93-125
+  s_73143755884c66::t_dad25404df10c0 75-76
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "099d9ffa232d044a764ef25b9320332a86ce3115",
+  "prompts": {},
+  "sessions": {
+    "s_73143755884c66": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0022b63d-1bbb-4ae5-a7eb-8ecc1f6d2b68",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "B.N. Berrevoets <bert@berrevoets.net>"
+    }
+  }
+}
