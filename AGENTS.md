@@ -153,6 +153,16 @@ code scanning (GitHub's default setup: weekly, and on pushes and pull requests t
   2026-12-20 the 18.13 copy on the runner image refused the upload of v1.0.31 with `VS30063: You are not authorized`,
   with the old and with a brand-new PAT; `madskristensen/publish-marketplace` issue 4 reports the same for package
   18.13.1091 and a working 18.12.1606.
+- Package 18.12.1606 has a flaw of its own: it ships `Microsoft.Identity.Client` 4.87 while its `VsixPublisher.exe`
+  asks for 4.85.2, which gave `VsixPub0031 ... Could not load file or assembly 'Microsoft.Identity.Client'` for
+  v1.0.32. The "Get VsixPublisher" step therefore adds a binding redirect to `VsixPublisher.exe.config` (the same
+  patch as in the `madskristensen/publish-marketplace` action). Keep that patch when raising the pinned version,
+  unless the new package no longer needs it.
+- **Testing the publish step without publishing:** run the same `VsixPublisher.exe publish` on a PC with a
+  deliberately invalid token. It cannot upload anything, and the error shows how far the tool gets: `VsixPub0031`
+  with "Could not load file or assembly" is a broken tool, `VsixPub0031` with `VS30063` means the tool works and the
+  token was refused at sign-in, `VsixPub0029` with `VS30063` means sign-in passed and the upload itself was refused.
+  Never start `release.yml` by hand from a branch: that publishes a `-beta` build to real users.
 - When the "Publish to VS Marketplace" step fails with `VS30063`: first compare the VsixPublisher version in the
   "Get VsixPublisher" log with the last run that published, and only then renew the PAT.
 - Azure DevOps retires **global PATs** ("All accessible organizations", the kind the Marketplace needs): Microsoft

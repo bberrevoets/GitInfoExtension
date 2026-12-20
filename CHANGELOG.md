@@ -52,6 +52,9 @@ Author: *Bert Berrevoets*
   `Microsoft.VSSDK.BuildTools`, pinned to 18.12.1606, instead of using the copy in the build machine's Visual
   Studio. The 18.13 copy there refused the upload of v1.0.31 on 2026-12-20 with `VS30063: You are not authorized`,
   also with a newly made access token, so v1.0.31 exists as a GitHub Release but never reached the Marketplace
+- Marketplace publishing: the pinned package ships a newer `Microsoft.Identity.Client` (4.87) than its
+  `VsixPublisher.exe` asks for (4.85.2), which stopped the upload of v1.0.32 with `VsixPub0031`. `release.yml` now
+  adds a binding redirect to `VsixPublisher.exe.config` before publishing
 
 ### Security
 

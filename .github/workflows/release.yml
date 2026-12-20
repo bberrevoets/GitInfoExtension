@@ -72,6 +72,8 @@ jobs:
       # VsixPublisher comes from a pinned NuGet package, not from the Visual Studio on the runner:
       # the 18.13 copy on the runner image refused every upload with VS30063 (2026-12-20).
       # Raise the version only after checking that the new one publishes.
+      # Package 18.12.1606 ships Microsoft.Identity.Client 4.87 while its VsixPublisher asks for 4.85.2,
+      # so the step adds a binding redirect to VsixPublisher.exe.config (without it: VsixPub0031).
       - name: Get VsixPublisher
         env:
           VSSDK_BUILDTOOLS_VERSION: 18.12.1606
@@ -88,6 +90,39 @@ jobs:
           }
           $fileVersion = (Get-Item $publisherPath).VersionInfo.FileVersion
           echo "Using VsixPublisher $fileVersion from Microsoft.VSSDK.BuildTools $version"
+
+          $msalPath = Join-Path (Split-Path $publisherPath -Parent) "lib\Microsoft.Identity.Client.dll"
+          if (Test-Path $msalPath) {
+            $msalVersion = [System.Reflection.AssemblyName]::GetAssemblyName($msalPath).Version.ToString()
+            $configPath = "$publisherPath.config"
+            $config = [xml](Get-Content -LiteralPath $configPath -Raw)
+            $ns = "urn:schemas-microsoft-com:asm.v1"
+            $nsm = [System.Xml.XmlNamespaceManager]::new($config.NameTable)
+            $nsm.AddNamespace("asm", $ns)
+            $binding = $config.SelectSingleNode("/configuration/runtime/asm:assemblyBinding", $nsm)
+            $dependency = $config.SelectSingleNode(
+              "/configuration/runtime/asm:assemblyBinding/asm:dependentAssembly[asm:assemblyIdentity/@name='Microsoft.Identity.Client']",
+              $nsm)
+            if (-not $dependency) {
+              $dependency = $config.CreateElement("dependentAssembly", $ns)
+              $identity = $config.CreateElement("assemblyIdentity", $ns)
+              $identity.SetAttribute("name", "Microsoft.Identity.Client")
+              $identity.SetAttribute("publicKeyToken", "0a613f4dd989e8ae")
+              $identity.SetAttribute("culture", "neutral")
+              [void]$dependency.AppendChild($identity)
+              [void]$binding.AppendChild($dependency)
+            }
+            $redirect = $dependency.SelectSingleNode("asm:bindingRedirect", $nsm)
+            if (-not $redirect) {
+              $redirect = $config.CreateElement("bindingRedirect", $ns)
+              [void]$dependency.AppendChild($redirect)
+            }
+            $redirect.SetAttribute("oldVersion", "0.0.0.0-$msalVersion")
+            $redirect.SetAttribute("newVersion", $msalVersion)
+            $config.Save($configPath)
+            echo "Redirected Microsoft.Identity.Client to $msalVersion"
+          }
+
           echo "VSIX_PUBLISHER=$publisherPath" >> $env:GITHUB_ENV
 
       - name: Publish to VS Marketplace
