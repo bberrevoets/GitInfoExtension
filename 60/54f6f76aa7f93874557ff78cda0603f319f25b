@@ -1,0 +1,31 @@
+.github/scripts/get-marketplace-credential.ps1
+  s_73143755884c66::t_d32b79c89e56d1 1-77
+AGENTS.md
+  s_73143755884c66::t_c7c7a94f33bc72 177-178,180-183
+  s_73143755884c66::t_3b076192d8f825 134-136
+  s_73143755884c66::t_e85edce7add869 149-162
+README.md
+  s_73143755884c66::t_cbd52d688d76be 131-135
+.github/workflows/release.yml
+  s_73143755884c66::t_b6cf59f66b9556 156-157,160,164-167
+  s_73143755884c66::t_f60a29651632d5 7-11,14-35,37,39-41
+CHANGELOG.md
+  s_73143755884c66::t_f3242366f45228 30-33
+  s_73143755884c66::t_fec17caeb2983b 10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "6054f6f76aa7f93874557ff78cda0603f319f25b",
+  "prompts": {},
+  "sessions": {
+    "s_73143755884c66": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0022b63d-1bbb-4ae5-a7eb-8ecc1f6d2b68",
+        "model": "unknown"
+      },
+      "human_author": "B.N. Berrevoets <bert@berrevoets.net>"
+    }
+  }
+}
