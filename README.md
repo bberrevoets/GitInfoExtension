@@ -128,8 +128,11 @@ are needed for patch releases.
 | **Release** (`release.yml`) | Push to `main` or manual | Build, git tag, GitHub Release, VS Marketplace publish |
 
 The release workflow publishes to the
-[Visual Studio Marketplace](https://marketplace.visualstudio.com/) using the
-`VS_MARKETPLACE_PAT` secret (Azure DevOps PAT with Marketplace > Manage scope).
+[Visual Studio Marketplace](https://marketplace.visualstudio.com/) with **trusted publishing**: no token is
+stored. GitHub proves to the Marketplace which repository and workflow a run belongs to, and the publisher's
+Trusted Publishing policy (repository owner `bberrevoets`, repository `GitInfoExtension`, workflow `release.yml`)
+allows it. To test the sign-in without building or publishing anything, start the Release workflow by hand with
+the box `signin_check_only` ticked, or run `gh workflow run release.yml -f signin_check_only=true`.
 
 ## Technologies
 

@@ -131,8 +131,9 @@ computation from git history:
 | `ci.yml` | Push/PR to `main` | Build, upload VSIX artifact |
 | `release.yml` | Push to `main`, manual | Build, tag, GitHub Release, publish to VS Marketplace |
 
-Each workflow states its own `permissions:` for the `GITHUB_TOKEN` (`ci.yml`: `contents: read`; `release.yml`:
-`contents: write`, for the tag and the GitHub Release). Give a new workflow such a block too: without one, CodeQL
+Each workflow states its own `permissions:` for the `GITHUB_TOKEN` (`ci.yml`: `contents: read`; `release.yml` per
+job: `contents: write` for the tag and the GitHub Release, and `id-token: write` for the Marketplace sign-in).
+Give a new workflow or job such a block too: without one, CodeQL
 code scanning (GitHub's default setup: weekly, and on pushes and pull requests to `main`) raises the alert
 `actions/missing-workflow-permissions`.
 
@@ -145,9 +146,20 @@ code scanning (GitHub's default setup: weekly, and on pushes and pull requests t
 - **Manifest**: `publishManifest.json`
 - **Overview**: `MARKETPLACE.md` (user-facing; `README.md` is
   developer-focused and not shown on the Marketplace)
-- Requires `VS_MARKETPLACE_PAT` GitHub Actions secret (Azure DevOps PAT
-  with Marketplace > Manage scope). The secret was renewed on 2026-12-20 and Azure DevOps PATs expire (one year at
-  most). The tag and GitHub Release are created before the publish step, so they exist even when the publish fails.
+- **Sign-in is trusted publishing, without a stored token** (since 2026-12-20). The Marketplace publisher has a
+  Trusted Publishing policy (<https://marketplace.visualstudio.com/manage>, publisher, tab "Trusted Publishing"):
+  repository owner `bberrevoets`, repository `GitInfoExtension`, workflow `release.yml`, no environment. Renaming
+  the repository or `release.yml` breaks publishing until the policy is changed to match.
+- [.github/scripts/get-marketplace-credential.ps1](.github/scripts/get-marketplace-credential.ps1) does the
+  sign-in: it asks GitHub for a signed statement about the run (the job needs `id-token: write`), hands it to the
+  Marketplace and gets back a credential that is valid for 15 minutes, which `VsixPublisher.exe` takes as
+  `-personalAccessToken`. Do not switch to `VsixPublisher.exe publish -oidc` before `microsoft/vsmarketplace` issue
+  2310 is fixed: its own exchange leaves out the api-version and fails with `VsixPub0047`.
+- **Sign-in check:** `gh workflow run release.yml -f signin_check_only=true` (or Actions > Release > Run workflow
+  with the box ticked) runs only the job "Marketplace sign-in check". It builds and publishes nothing and is safe
+  from any branch (`--ref <branch>`). Run it first when publishing fails, and before merging a change to the
+  sign-in.
+- The tag and GitHub Release are created before the publish step, so they exist even when the publish fails.
 - `release.yml` downloads `VsixPublisher.exe` from the NuGet package `Microsoft.VSSDK.BuildTools`, pinned to
   **18.12.1606** (`VSSDK_BUILDTOOLS_VERSION`), and does not use the copy in the runner's Visual Studio. On
   2026-12-20 the 18.13 copy on the runner image refused the upload of v1.0.31 with `VS30063: You are not authorized`,
@@ -162,13 +174,13 @@ code scanning (GitHub's default setup: weekly, and on pushes and pull requests t
   deliberately invalid token. It cannot upload anything, and the error shows how far the tool gets: `VsixPub0031`
   with "Could not load file or assembly" is a broken tool, `VsixPub0031` with `VS30063` means the tool works and the
   token was refused at sign-in, `VsixPub0029` with `VS30063` means sign-in passed and the upload itself was refused.
-  Never start `release.yml` by hand from a branch: that publishes a `-beta` build to real users.
+  Never start `release.yml` by hand from a branch without `signin_check_only`: that publishes a `-beta` build to
+  real users.
 - When the "Publish to VS Marketplace" step fails with `VS30063`: first compare the VsixPublisher version in the
-  "Get VsixPublisher" log with the last run that published, and only then renew the PAT.
-- Azure DevOps retires **global PATs** ("All accessible organizations", the kind the Marketplace needs): Microsoft
-  Learn gives 2027-01-27 as the day they stop working. The replacement is trusted publishing from GitHub Actions
-  (`VsixPublisher publish -oidc`, a policy on the Marketplace publisher, `id-token: write` on the job). Not set
-  up yet.
+  "Get VsixPublisher" log with the last run that published, then run the sign-in check.
+- Until 2026-12-20 the sign-in used an Azure DevOps PAT in the secret `VS_MARKETPLACE_PAT`. Azure DevOps retires
+  that kind of token (global PATs, "All accessible organizations"): Microsoft Learn gives 2027-01-27 as the day
+  they stop working. The workflow no longer reads the secret.
 
 ## Key Technologies
 
