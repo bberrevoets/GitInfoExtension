@@ -48,6 +48,10 @@ Author: *Bert Berrevoets*
   replaced `$(SimpleVersion)` (not available as MSBuild property) with
   `$(MajorMinorVersion).$(GitVersionHeight)` and explicitly set
   `AssemblyVersion` to prevent .NET SDK `GenerateDepsFile` error.
+- Marketplace publishing: `release.yml` now downloads `VsixPublisher.exe` from the NuGet package
+  `Microsoft.VSSDK.BuildTools`, pinned to 18.12.1606, instead of using the copy in the build machine's Visual
+  Studio. The 18.13 copy there refused the upload of v1.0.31 on 2026-12-20 with `VS30063: You are not authorized`,
+  also with a newly made access token, so v1.0.31 exists as a GitHub Release but never reached the Marketplace
 
 ### Security
 

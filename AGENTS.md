@@ -146,9 +146,19 @@ code scanning (GitHub's default setup: weekly, and on pushes and pull requests t
 - **Overview**: `MARKETPLACE.md` (user-facing; `README.md` is
   developer-focused and not shown on the Marketplace)
 - Requires `VS_MARKETPLACE_PAT` GitHub Actions secret (Azure DevOps PAT
-  with Marketplace > Manage scope). The secret was set on 2026-03-08 and Azure DevOps PATs expire (one year at most):
-  when the "Publish to VS Marketplace" step fails, renew the PAT first. The tag and GitHub Release are created before
-  that step, so they exist even when the publish fails.
+  with Marketplace > Manage scope). The secret was renewed on 2026-12-20 and Azure DevOps PATs expire (one year at
+  most). The tag and GitHub Release are created before the publish step, so they exist even when the publish fails.
+- `release.yml` downloads `VsixPublisher.exe` from the NuGet package `Microsoft.VSSDK.BuildTools`, pinned to
+  **18.12.1606** (`VSSDK_BUILDTOOLS_VERSION`), and does not use the copy in the runner's Visual Studio. On
+  2026-12-20 the 18.13 copy on the runner image refused the upload of v1.0.31 with `VS30063: You are not authorized`,
+  with the old and with a brand-new PAT; `madskristensen/publish-marketplace` issue 4 reports the same for package
+  18.13.1091 and a working 18.12.1606.
+- When the "Publish to VS Marketplace" step fails with `VS30063`: first compare the VsixPublisher version in the
+  "Get VsixPublisher" log with the last run that published, and only then renew the PAT.
+- Azure DevOps retires **global PATs** ("All accessible organizations", the kind the Marketplace needs): Microsoft
+  Learn gives 2027-01-27 as the day they stop working. The replacement is trusted publishing from GitHub Actions
+  (`VsixPublisher publish -oidc`, a policy on the Marketplace publisher, `id-token: write` on the job). Not set
+  up yet.
 
 ## Key Technologies
 
