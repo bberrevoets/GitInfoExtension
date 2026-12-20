@@ -131,6 +131,11 @@ computation from git history:
 | `ci.yml` | Push/PR to `main` | Build, upload VSIX artifact |
 | `release.yml` | Push to `main`, manual | Build, tag, GitHub Release, publish to VS Marketplace |
 
+Each workflow states its own `permissions:` for the `GITHUB_TOKEN` (`ci.yml`: `contents: read`; `release.yml`:
+`contents: write`, for the tag and the GitHub Release). Give a new workflow such a block too: without one, CodeQL
+code scanning (GitHub's default setup: weekly, and on pushes and pull requests to `main`) raises the alert
+`actions/missing-workflow-permissions`.
+
 **Every merge to `main` publishes a new Marketplace version**, documentation-only PRs included (Bert's choice,
 2026-10-30, when the former `Development` branch was retired). Say so in a PR description when it matters.
 
