@@ -7,6 +7,7 @@ All notable changes to this project will be documented in this file.
 - Bert Berrevoets (<bert@berrevoets.net>) — Berrevoets Systems
 - Claude Opus 4.6 — co-author of 24 of the 2026-03 commits
 - Claude Opus 5.5 — co-author of the 2026-10 AI agent setup
+- Claude Fable 5.2 — co-author of the 2026-12 code scanning fix
 
 ## [Unreleased]
 
@@ -47,6 +48,14 @@ Author: *Bert Berrevoets*
   replaced `$(SimpleVersion)` (not available as MSBuild property) with
   `$(MajorMinorVersion).$(GitVersionHeight)` and explicitly set
   `AssemblyVersion` to prevent .NET SDK `GenerateDepsFile` error.
+
+### Security
+
+Author: *Bert Berrevoets*
+
+- `ci.yml` now limits its `GITHUB_TOKEN` to `contents: read` with an explicit `permissions:` block. This
+  resolves code scanning alert #1 (CodeQL rule `actions/missing-workflow-permissions`, open since 2026-03-08).
+  The build only checks out the code and uploads the VSIX artifact, so it needs no write access
 
 ## [1.0.0] - 2026-03-08
 
