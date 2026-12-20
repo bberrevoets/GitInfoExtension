@@ -7,7 +7,7 @@ All notable changes to this project will be documented in this file.
 - Bert Berrevoets (<bert@berrevoets.net>) — Berrevoets Systems
 - Claude Opus 4.6 — co-author of 24 of the 2026-03 commits
 - Claude Opus 5.5 — co-author of the 2026-10 AI agent setup
-- Claude Fable 5.2 — co-author of the 2026-12 code scanning fix
+- Claude Fable 5.2 — co-author of the 2026-12 code scanning fix and Marketplace publishing changes
 
 ## [Unreleased]
 
@@ -27,6 +27,10 @@ Author: *Bert Berrevoets*
   Codex and other agents, with a `CLAUDE.md` stub that imports it; markdownlint at 180 characters (was 120);
   the repo-init blocks in `.gitignore` and `.gitattributes`; a Conventions section in the README. `CLAUDE.md` is
   no longer git-ignored: it was meant to be local-only on 2026-03-08 but was committed again the same day
+- Marketplace publishing uses **trusted publishing** instead of a stored access token: `release.yml` signs in
+  with the run's GitHub identity ([get-marketplace-credential.ps1](.github/scripts/get-marketplace-credential.ps1))
+  against the publisher's Trusted Publishing policy, and the secret `VS_MARKETPLACE_PAT` is no longer used. A
+  manual run with `signin_check_only` tests the sign-in without building or publishing
 - GitHub Flow: `main` is now the default and only long-lived branch; the former `Development` branch (same
   tree as `main`) and its ruleset were removed. `ci.yml` now runs on pushes and pull requests to `main`, and
   every merge to `main` publishes a new Marketplace version
