@@ -1,0 +1,23 @@
+.github/workflows/release.yml
+  s_73143755884c66::t_059ab7bec6e0af 72-77,79-87,89-90
+AGENTS.md
+  s_73143755884c66::t_b74d119d61a4b5 149-161
+CHANGELOG.md
+  s_73143755884c66::t_7357297c77377e 51-54
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.8",
+  "base_commit_sha": "8b145eb330440271598b6545ddf94d548dc00bb1",
+  "prompts": {},
+  "sessions": {
+    "s_73143755884c66": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0022b63d-1bbb-4ae5-a7eb-8ecc1f6d2b68",
+        "model": "claude-fable-5-2"
+      },
+      "human_author": "B.N. Berrevoets <bert@berrevoets.net>"
+    }
+  }
+}
